@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Substituições Alimentares</title>
+<style>
+  :root {
+    --verde-escuro: #1A3C34;
+    --verde-medio: #2D6A4F;
+    --verde-claro: #52B788;
+    --verde-bg: #F0FAF4;
+    --cinza-texto: #1F2937;
+    --cinza-suave: #6B7280;
+    --cinza-leve: #F3F4F6;
+    --borda: #D1D5DB;
+    --branco: #ffffff;
+    --laranja: #D97706;
+    --tag-proteina: #DCFCE7;
+    --tag-proteina-txt: #166534;
+    --tag-carbo: #FEF9C3;
+    --tag-carbo-txt: #854D0E;
+    --tag-gordura: #FEE2E2;
+    --tag-gordura-txt: #991B1B;
+    --tag-fibra: #EDE9FE;
+    --tag-fibra-txt: #5B21B6;
+    --tag-misto: #E0F2FE;
+    --tag-misto-txt: #075985;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--cinza-leve);
+    color: var(--cinza-texto);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--verde-escuro);
+    padding: 24px 32px;
+    color: white;
+  }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  header p  { font-size: 13px; color: #A7F3D0; margin-top: 4px; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* ── Painel de busca ── */
+  .search-panel {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--borda);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .search-panel h2 { font-size: 15px; font-weight: 700; color: var(--verde-escuro); margin-bottom: 16px; }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--cinza-suave); text-transform: uppercase; letter-spacing: .4px; }
+
+  #food-input {
+    width: 340px;
+    max-width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--borda);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border .2s;
+  }
+  #food-input:focus { border-color: var(--verde-claro); }
+
+  #grams-input {
+    width: 110px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--borda);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border .2s;
+  }
+  #grams-input:focus { border-color: var(--verde-claro); }
+
+  #search-btn {
+    padding: 10px 22px;
+    background: var(--verde-medio);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+    white-space: nowrap;
+  }
+  #search-btn:hover { background: var(--verde-escuro); }
+
+  /* autocomplete */
+  #suggestions {
+    position: absolute;
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 100;
+    width: 340px;
+    max-width: calc(100vw - 40px);
+  }
+  .suggestion-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13.5px;
+    border-bottom: 1px solid #F3F4F6;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-item:hover { background: var(--verde-bg); }
+  .suggestion-cat { font-size: 11px; color: var(--cinza-suave); }
+
+  /* wrapper para position: relative no autocomplete */
+  .input-wrapper { position: relative; }
+
+  /* ── Card do alimento selecionado ── */
+  #selected-card {
+    display: none;
+    background: var(--verde-bg);
+    border: 1.5px solid var(--verde-claro);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #selected-card.visible { display: flex; }
+  .selected-name { font-weight: 700; font-size: 15px; color: var(--verde-escuro); }
+  .selected-meta { font-size: 12.5px; color: var(--cinza-suave); margin-top: 2px; }
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .tag.proteina { background: var(--tag-proteina); color: var(--tag-proteina-txt); }
+  .tag.carboidrato { background: var(--tag-carbo); color: var(--tag-carbo-txt); }
+  .tag.gordura { background: var(--tag-gordura); color: var(--tag-gordura-txt); }
+  .tag.fibra { background: var(--tag-fibra); color: var(--tag-fibra-txt); }
+  .tag.misto { background: var(--tag-misto); color: var(--tag-misto-txt); }
+
+  /* ── Resultados ── */
+  #results { display: none; }
+  #results.visible { display: block; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cinza-suave);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 12px;
+  }
+
+  .function-box {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .function-box .fn-label { font-size: 11px; font-weight: 700; color: var(--cinza-suave); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; }
+  .function-box .fn-text { font-size: 13.5px; color: var(--cinza-texto); line-height: 1.55; }
+
+  .subs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .sub-card {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    transition: box-shadow .2s, border-color .2s;
+  }
+  .sub-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.09); border-color: var(--verde-claro); }
+
+  .sub-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .sub-name { font-size: 14px; font-weight: 700; color: var(--cinza-texto); }
+  .sub-grams {
+    background: var(--verde-escuro);
+    color: white;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sub-note { font-size: 12px; color: var(--cinza-suave); line-height: 1.5; margin-top: 6px; }
+
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .badge.ideal    { background: #DCFCE7; color: #166534; }
+  .badge.ok       { background: #FEF9C3; color: #854D0E; }
+  .badge.emergencia { background: #FEE2E2; color: #991B1B; }
+
+  /* legenda */
+  .legenda {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding: 14px 18px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--cinza-suave); }
+  .leg-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* empty state */
+  #empty-state {
+    display: none;
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--cinza-suave);
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--borda);
+  }
+  #empty-state.visible { display: block; }
+  #empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  #empty-state p { font-size: 14px; }
+
+  #no-results {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--cinza-suave);
+    font-size: 14px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+  }
+  #no-results.visible { display: block; }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11.5px;
+    color: #9CA3AF;
+    margin-top: 40px;
+  }
+
+  @media (max-width: 600px) {
+    #food-input { width: 100%; }
+    #suggestions { width: 100%; }
+    .input-row { flex-direction: column; align-items: stretch; }
+    #search-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Guia de Substituições Alimentares</h1>
+  <p>Selecione o alimento prescrito, informe a gramagem e veja as substituições equivalentes.</p>
+</header>
+
+<div class="container">
+
+  <!-- Painel de busca -->
+  <div class="search-panel">
+    <h2>Buscar alimento</h2>
+    <div class="input-row">
+      <div class="field">
+        <label>Alimento prescrito</label>
+        <div class="input-wrapper">
+          <input type="text" id="food-input" placeholder="Ex: frango, arroz, aveia..." autocomplete="off">
+          <div id="suggestions"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Gramagem (g)</label>
+        <input type="number" id="grams-input" placeholder="Ex: 150" min="1" max="1000">
+      </div>
+      <button id="search-btn">Ver substituições</button>
+    </div>
+    <div id="selected-card">
+      <div>
+        <div class="selected-name" id="sc-name"></div>
+        <div class="selected-meta" id="sc-meta"></div>
+      </div>
+      <span class="tag" id="sc-tag"></span>
+    </div>
+  </div>
+
+  <!-- Estado inicial -->
+  <div id="empty-state" class="visible">
+    <div class="icon">🥗</div>
+    <p>Digite um alimento do seu protocolo para ver as substituições disponíveis.</p>
+  </div>
+
+  <!-- Sem resultados -->
+  <div id="no-results">
+    <p>Nenhum alimento encontrado. Tente outro nome ou entre em contato com seu nutricionista.</p>
+  </div>
+
+  <!-- Resultados -->
+  <div id="results">
+    <div class="function-box">
+      <div class="fn-label">Função no protocolo</div>
+      <div class="fn-text" id="fn-text"></div>
+    </div>
+    <div class="section-title">Substituições disponíveis</div>
+    <div class="subs-grid" id="subs-grid"></div>
+    <div class="legenda">
+      <div class="leg-item"><div class="leg-dot" style="background:#16A34A"></div>Ideal — equivalência total</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#CA8A04"></div>OK — pequena diferença</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#DC2626"></div>Emergência — use com moderação</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Use este guia como referência. Em caso de dúvida, consulte seu nutricionista.</footer>
+
+<script>
+// ────────────────────────────────────────────────────────────────────────────
+// BASE DE DADOS
+// ────────────────────────────────────────────────────────────────────────────
+// Estrutura:
+//   name: string (nome de busca)
+//   aliases: [string] (variações aceitas na busca)
+//   category: 'proteina' | 'carboidrato' | 'gordura' | 'fibra' | 'misto'
+//   categoryLabel: string
+//   macros: { kcal, prot, carb, gord } por 100g
+//   function: string (função no protocolo)
+//   subs: [{ name, ratio, quality, note }]
+//     ratio: multiplicador de gramagem (ex: 1.1 = 10% a mais)
+//     quality: 'ideal' | 'ok' | 'emergencia'
+//     note: string
+
+const DB = [
+  // ── CARNES ──
+  {
+    name: "Peito de frango grelhado",
+    aliases: ["frango", "peito de frango", "frango grelhado", "frango cozido", "peito de frango grelhado"],
+    category: "proteina",
+    categoryLabel: "Proteína",
+    macros: { kcal: 165, prot: 31, carb: 0, gord: 3.6 },
+    function: "Fonte primária de proteína de alto valor biológico. Essencial para síntese muscular e recuperação pós-treino. Baixo teor de gordura facilita o controle calórico em fases de cutting ou recomposição.",
+    subs: [
+      { name: "Peito de peru", ratio: 1.0, quality: "ideal", note: "Perfil proteico praticamente idêntico. Troca direta em qualquer refeição." },
+      { name: "Filé de tilápia", ratio: 1.15, quality: "ideal", note: "Levemente menor densidade proteica. Aumente ~15% na gramagem para equivalência." },
+      { name: "Atum em água (escorrido)", ratio: 0.85, quality: "ideal", note: "Alta concentração proteica. Reduza a gramagem em ~15%. Atenção ao sódio." },
+      { name: "Claras de ovo", ratio: 2.0, quality: "ok", note: "Equivalente proteico, porém com menor densidade. Cerca de 2x a gramagem. Ideal quando não há proteína animal disponível." },
+      { name: "Carne bovina magra (patinho/coxão mole)", ratio: 1.0, quality: "ok", note: "Proteína equivalente, porém com mais gordura saturada. Prefira cortes magros e grelhados." },
+      { name: "Ovo inteiro", ratio: 1.5, quality: "emergencia", note: "Adiciona gordura significativa. Use quando não houver outra opção. Cozido ou mexido sem óleo." },
+    ]
+  },
+  {
+    name: "Coxa de frango s/ pele",
+    aliases: ["coxa de frango", "coxa frango"],
+    category: "proteina", categoryLabel: "Proteína",
+    macros: { kcal: 174, prot: 26, carb: 0, gord: 7.3 },
+    function: "Proteína completa com teor de gordura levemente maior que o peito. O sabor mais intenso facilita a adesão em preparações cozidas e desfiadas. Boa opção quando a gordura total do dia ainda tem margem.",
+    subs: [
+      { name: "Peito de frango grelhado", ratio: 0.95, quality: "ideal", note: "Menos gordura, mesma proteína. Troca ideal em fases de cutting." },
+      { name: "Filé de tilápia", ratio: 1.1, quality: "ideal", note: "Proteína equivalente, gordura similar. Boa variação." },
+      { name: "Patinho cozido", ratio: 0.95, quality: "ok", note: "Gordura similar, proteína levemente maior. Prefira cozido ou grelhado sem óleo." },
+    ]
+  },
+  {
+    name: "Alcatra grelhada",
+    aliases: ["alcatra", "alcatra grelhada"],
+    category: "proteina", categoryLabel: "Proteína",
+    macros: { kcal: 217, prot: 26, carb: 0, gord: 12 },
+    function: "Corte bovino de alto valor proteico com gordura moderada. Fonte de creatina, zinco e ferro heme — nutrientes que apoiam força, testosterona e transporte de oxigênio. Prefira grelhada ou ao forno, sem adição de gordura.",
+    subs: [
+      { name: "Patinho cozido", ratio: 1.0, quality: "ideal", note: "Proteína equivalente, levemente mais magro. Troca direta." },
+      { name: "Filé mignon grelhado", ratio: 1.0, quality: "ideal", note: "Perfil similar, ligeiramente menos gordura. Custo mais alto." },
+      { name: "Peito de frango grelhado", ratio: 1.0, quality: "ok", note: "Menos gordura e calorias. Perde ferro heme e creatina da carne bovina." },
+      { name: "Salmão grelhado", ratio: 0.95, quality: "ok", note: "Troca a gordura saturada por ômega-3. Bom para dias anti-inflamatórios." },
+    ]
+  },
+  {
+    name: "Filé mignon grelhado",
+    aliases: ["filé mignon", "file mignon"],
+    category: "proteina", categoryLabel: "Proteína",
+    macros: { kcal: 180, prot: 29, carb: 0, gord: 6.5 },
+    function: "Corte bovino magro de alta densidade proteica. Textura macia e baixo colágeno facilitam a digestão. Excelente opção quando se quer carne vermelha com menos gordura.",
+    subs: [
+      { name: "Alcatra grelhada", ratio: 1.0, quality: "ideal", note: "Proteína equivalente, um pouco mais de gordura. Troca direta." },
+      { name: "Patinho cozido", ratio: 1.0, quality: "ideal", note: "Perfil muito próximo. Custo mais acessível." },
+      { name: "Peito de frango grelhado", ratio: 0.95, quality: "ok", note: "Menos gordura. Perde os micronutrientes da carne vermelha." },
+    ]
+  },
+  {
+    name: "Patinho cozido",
+    aliases: ["patinho", "patinho cozido", "coxão mole"],
+    category: "proteina", categoryLabel: "Proteína",
+    macros: { kcal: 219, prot: 30, carb: 0, gord: 10.5 },
+    function: "Corte bovino magro com alta densidade proteica. Versátil para refogados, cozidos e desfiados. Rico em ferro heme, zinco e creatina — importantes para performance e recuperação muscular.",
+    subs: [
+      { name: "Alcatra grelhada", ratio: 1.0, quality: "ideal", note: "Proteína equivalente. Troca direta em qualquer preparação." },
+      { name: "Filé mignon grelhado", ratio: 1.0, quality: "ideal", note: "Mais macio, mesma proteína, menos gordura." },
+      { name: "Peito de frango grelhado", ratio: 0.95, quality: "ok", note: "Menor teor de gordura. Perde ferro heme e creatina." },
+    ]
+  },
+
+  // ── OVOS ──
+  {
+    name: "Ovo inteiro",
+    aliases: ["ovo", "ovos", "ovo cozido", "ovo mexido"],
+    category: "proteina",
+    categoryLabel: "Proteína + Gordura",
+    macros: { kcal: 155, prot: 13, carb: 1.1, gord: 11 },
+    function: "Proteína completa com micronutrientes (colina, vitamina D, B12). A gema contribui com gorduras boas e colesterol essencial à produção de testosterona. Versátil em qualquer refeição fora do peritreinamento imediato.",
+    subs: [
+      { name: "Clara de ovo (2 unidades por ovo inteiro)", ratio: 2.0, quality: "ideal", note: "Remove a gordura da gema. Use quando quiser aumentar proteína sem calorias extras." },
+      { name: "Tofu firme", ratio: 1.8, quality: "ok", note: "Menor proteína por grama. Aumente a porção. Boa opção vegetariana com textura adaptável." },
+      { name: "Queijo cottage", ratio: 1.2, quality: "ok", note: "Perfil proteico similar. Adiciona caseína, boa para refeições pré-sono." },
+      { name: "Frango desfiado", ratio: 0.9, quality: "ok", note: "Mais proteína, menos gordura. Troca direta em omeletes e refogados." },
+    ]
+  },
+  {
+    name: "Atum (lata em água)",
+    aliases: ["atum", "atum em água", "atum lata"],
+    category: "proteina",
+    categoryLabel: "Proteína",
+    macros: { kcal: 116, prot: 26, carb: 0, gord: 1 },
+    function: "Proteína de rápida digestão, prática para refeições intermediárias ou pós-treino. Alta densidade proteica com baixíssima gordura. Atenção ao consumo frequente pelo teor de sódio.",
+    subs: [
+      { name: "Sardinha em água (escorrida)", ratio: 1.0, quality: "ideal", note: "Proteína equivalente, acrescenta ômega-3. Troca direta." },
+      { name: "Frango desfiado", ratio: 1.1, quality: "ideal", note: "Ligeiramente menor concentração proteica. Equivalente funcional." },
+      { name: "Queijo cottage", ratio: 1.4, quality: "ok", note: "Adiciona caseína e laticínio. Bom para refeições mais completas." },
+      { name: "Whey protein (1 scoop ≈ 30g)", ratio: null, quality: "ok", note: "Use como complemento proteico, não substituto de volume. 1 scoop cobre ~25g de proteína." },
+    ]
+  },
+  {
+    name: "Whey protein",
+    aliases: ["whey", "whey protein", "proteína do soro"],
+    category: "proteina",
+    categoryLabel: "Proteína (suplemento)",
+    macros: { kcal: 120, prot: 24, carb: 3, gord: 2 },
+    function: "Proteína de rápida absorção — ideal para a janela pós-treino (até 60 min após). Não substitui refeições completas. Usado para bater a meta proteica diária quando a alimentação sólida não é suficiente ou praticável.",
+    subs: [
+      { name: "Claras de ovo (3 unidades)", ratio: null, quality: "ideal", note: "Proteína de alta qualidade, absorção um pouco mais lenta. Boa alternativa natural." },
+      { name: "Frango grelhado (150g)", ratio: null, quality: "ok", note: "Equivalente proteico em refeição sólida. Absorção mais lenta — preferível fora da janela pós-treino imediata." },
+      { name: "Iogurte grego proteico (170g)", ratio: null, quality: "ok", note: "Combina whey + caseína. Bom pós-treino se não houver suplemento disponível." },
+    ]
+  },
+  {
+    name: "Queijo cottage",
+    aliases: ["cottage", "queijo cottage"],
+    category: "proteina",
+    categoryLabel: "Proteína + Laticínio",
+    macros: { kcal: 98, prot: 11, carb: 3.4, gord: 4.3 },
+    function: "Rico em caseína — proteína de digestão lenta, ideal para refeições pré-sono para manter síntese proteica durante a noite. Versátil como acompanhamento, recheio ou lanche.",
+    subs: [
+      { name: "Iogurte grego (natural, sem açúcar)", ratio: 1.0, quality: "ideal", note: "Perfil similar. Preferir versões proteicas (>10g/100g). Troca direta." },
+      { name: "Ricota", ratio: 1.2, quality: "ok", note: "Menos proteína por grama. Aumente a porção. Boa para preparações quentes." },
+      { name: "Tofu sedoso", ratio: 1.5, quality: "ok", note: "Opção plant-based. Menor proteína — ajuste a gramagem." },
+    ]
+  },
+
+  {
+    name: "Clara de ovo",
+    aliases: ["clara", "clara de ovo", "claras"],
+    category: "proteina", categoryLabel: "Proteína",
+    macros: { kcal: 52, prot: 11, carb: 0.7, gord: 0.2 },
+    function: "Proteína de alto valor biológico praticamente sem gordura e sem calorias extras. Ideal para aumentar o aporte proteico sem impactar o balanço calórico. Muito usada para complementar refeições ou substituir parte do ovo inteiro em fases de cutting.",
+    subs: [
+      { name: "Ovo inteiro (1 clara = metade do ovo)", ratio: 0.5, quality: "ok", note: "Adiciona gordura e calorias da gema. Use quando a meta de gordura do dia permite." },
+      { name: "Albumina em pó (25g)", ratio: null, quality: "ok", note: "Mesma proteína da clara, em forma concentrada. Útil quando não há ovo disponível." },
+      { name: "Queijo cottage", ratio: 0.8, quality: "ok", note: "Adiciona caseína e laticínio. Boa troca em refeições sólidas." },
+    ]
+  },
+
+  // ── PEIXES ──
+  {
+    name: "Salmão grelhado",
+    aliases: ["salmão", "salmao", "salmão grelhado"],
+    category: "proteina", categoryLabel: "Proteína + Gordura",
+    macros: { kcal: 208, prot: 20, carb: 0, gord: 13 },
+    function: "Fonte de proteína completa rica em ômega-3 (EPA e DHA) — gorduras anti-inflamatórias que aceleram a recuperação muscular, melhoram a sensibilidade à insulina e protegem articulações. Ideal 2-3 vezes por semana.",
+    subs: [
+      { name: "Sardinha em óleo (escorrida)", ratio: 1.0, quality: "ideal", note: "Perfil de ômega-3 muito similar, custo muito menor. Troca direta." },
+      { name: "Atum em água (lata)", ratio: 0.9, quality: "ok", note: "Menos gordura, menos ômega-3. Complementar com azeite para aproximar o perfil." },
+      { name: "Tilápia grelhada", ratio: 1.1, quality: "ok", note: "Bem menos gordura e ômega-3. Adicione azeite ou abacate à refeição para compensar." },
+      { name: "Peito de frango grelhado", ratio: 0.95, quality: "emergencia", note: "Sem ômega-3. Use quando não houver peixe disponível." },
+    ]
+  },
+  {
+    name: "Tilápia grelhada",
+    aliases: ["tilápia", "tilapia", "tilápia grelhada"],
+    category: "proteina", categoryLabel: "Proteína",
+    macros: { kcal: 128, prot: 26, carb: 0, gord: 2.7 },
+    function: "Peixe magro de alto valor proteico. Baixo custo, sabor neutro e fácil preparo. Menor teor de ômega-3 em relação ao salmão, mas excelente para fases de cutting onde controle calórico é prioritário.",
+    subs: [
+      { name: "Peito de frango grelhado", ratio: 1.0, quality: "ideal", note: "Proteína equivalente. Troca direta em qualquer refeição." },
+      { name: "Atum em água (lata)", ratio: 0.85, quality: "ideal", note: "Maior concentração proteica. Reduza a gramagem." },
+      { name: "Camarão cozido", ratio: 1.0, quality: "ok", note: "Proteína similar, textura diferente. Boa variação." },
+      { name: "Salmão grelhado", ratio: 0.95, quality: "ok", note: "Adiciona gordura boa e ômega-3. Troca superior nutricionalmente." },
+    ]
+  },
+  {
+    name: "Camarão cozido",
+    aliases: ["camarão", "camarao", "camarão cozido"],
+    category: "proteina", categoryLabel: "Proteína",
+    macros: { kcal: 99, prot: 21, carb: 0.9, gord: 1.1 },
+    function: "Proteína magra de rápida digestão, rica em selênio, iodo e astaxantina (antioxidante). Baixíssimo teor de gordura. Ótima opção para refeições leves pós-treino ou lanches proteicos.",
+    subs: [
+      { name: "Tilápia grelhada", ratio: 1.0, quality: "ideal", note: "Proteína equivalente. Troca direta." },
+      { name: "Atum em água (lata)", ratio: 0.85, quality: "ideal", note: "Ainda mais proteína por grama. Reduza a quantidade." },
+      { name: "Peito de frango grelhado", ratio: 1.0, quality: "ok", note: "Mesmo perfil proteico, diferente textura e sabor." },
+    ]
+  },
+  {
+    name: "Sardinha em óleo (lata)",
+    aliases: ["sardinha", "sardinha em óleo", "sardinha lata"],
+    category: "proteina", categoryLabel: "Proteína + Ômega-3",
+    macros: { kcal: 208, prot: 25, carb: 0, gord: 11 },
+    function: "Das fontes de peixe, é a mais rica em ômega-3 por custo. Também contém vitamina D, cálcio (quando consumida com espinhas) e B12. Escorra o óleo para reduzir a gordura ou mantenha para aproveitar os ácidos graxos extras.",
+    subs: [
+      { name: "Salmão grelhado", ratio: 1.0, quality: "ideal", note: "Perfil de ômega-3 similar. Custo mais alto." },
+      { name: "Atum em água (lata)", ratio: 0.9, quality: "ok", note: "Menos gordura e ômega-3. Complementar com azeite." },
+      { name: "Tilápia grelhada", ratio: 1.05, quality: "emergencia", note: "Bem menos ômega-3. Use quando não houver outra opção de peixe gordo." },
+    ]
+  },
+
+  // ── SUPLEMENTOS ──
+  {
+    name: "Whey concentrado (pó)",
+    aliases: ["whey", "whey protein", "whey concentrado", "proteína do soro"],
+    category: "proteina", categoryLabel: "Proteína (suplemento)",
+    macros: { kcal: 120, prot: 24, carb: 3, gord: 2 },
+    function: "Proteína de rápida absorção, ideal para a janela pós-treino (até 60 min após). Não substitui refeições completas. Usado para complementar a meta proteica diária quando a alimentação sólida não é suficiente ou praticável.",
+    subs: [
+      { name: "Whey isolado (pó)", ratio: 0.9, quality: "ideal", note: "Menos carboidrato e gordura, mesma proteína. Troca superior para intolerantes à lactose ou cutting." },
+      { name: "Albumina em pó", ratio: 1.0, quality: "ideal", note: "Mesma proteína, absorção um pouco mais lenta. Custo geralmente menor." },
+      { name: "Claras de ovo (3 unidades)", ratio: null, quality: "ok", note: "Proteína natural equivalente. Absorção levemente mais lenta." },
+      { name: "Iogurte grego (170g)", ratio: null, quality: "ok", note: "Combina whey + caseína. Bom se não houver suplemento disponível." },
+    ]
+  },
+  {
+    name: "Whey isolado (pó)",
+    aliases: ["whey isolado", "whey isolate"],
+    category: "proteina", categoryLabel: "Proteína (suplemento)",
+    macros: { kcal: 110, prot: 27, carb: 1, gord: 0.5 },
+    function: "Versão mais purificada do whey. Praticamente sem lactose, carboidrato e gordura. Preferível em fases de cutting rigoroso, para intolerantes à lactose ou quando o objetivo é máxima proteína com mínimas calorias extras.",
+    subs: [
+      { name: "Whey concentrado (pó)", ratio: 1.1, quality: "ideal", note: "Levemente mais carboidrato e gordura. Troca direta para a maioria dos contextos." },
+      { name: "Albumina em pó", ratio: 1.0, quality: "ok", note: "Absorção mais lenta. Pode ser uma alternativa de custo mais baixo." },
+    ]
+  },
+  {
+    name: "Albumina (pó)",
+    aliases: ["albumina", "albumina em pó"],
+    category: "proteina", categoryLabel: "Proteína (suplemento)",
+    macros: { kcal: 360, prot: 86, carb: 4, gord: 1 },
+    function: "Proteína derivada da clara do ovo em forma concentrada. Absorção intermediária (mais lenta que whey). Custo acessível. Boa opção para complementar proteína em receitas (panquecas, bolos proteicos) ou como alternativa ao whey.",
+    subs: [
+      { name: "Whey concentrado (pó)", ratio: 1.0, quality: "ideal", note: "Absorção mais rápida. Troca direta em pós-treino." },
+      { name: "Claras de ovo (líquidas, pasteurizadas)", ratio: null, quality: "ok", note: "Mesma proteína na forma in natura. Usar na proporção indicada na embalagem." },
+    ]
+  },
+  {
+    name: "Dextrose",
+    aliases: ["dextrose"],
+    category: "carboidrato", categoryLabel: "Carboidrato (suplemento)",
+    macros: { kcal: 380, prot: 0, carb: 95, gord: 0 },
+    function: "Glicose pura de altíssimo índice glicêmico. Usado exclusivamente no pós-treino imediato para reposição rápida de glicogênio e para potencializar a janela anabólica junto ao whey. Não tem função fora desse contexto.",
+    subs: [
+      { name: "Maltodextrina", ratio: 1.0, quality: "ideal", note: "IG ligeiramente menor, mesma função. Troca direta pós-treino." },
+      { name: "Banana madura", ratio: null, quality: "ok", note: "Carboidrato natural equivalente funcional. 1 banana média cobre ~25g de carbo." },
+      { name: "Gel de carboidrato (1 sachê)", ratio: null, quality: "ok", note: "Prático para uso durante treinos longos. Fora desse contexto, prefira dextrose." },
+    ]
+  },
+  {
+    name: "Maltodextrina",
+    aliases: ["maltodextrina"],
+    category: "carboidrato", categoryLabel: "Carboidrato (suplemento)",
+    macros: { kcal: 380, prot: 0, carb: 95, gord: 0 },
+    function: "Carboidrato de absorção rápida (IG alto), derivado do amido. Usado pré-treino para carga de glicogênio ou pós-treino para reposição. Absorção levemente mais lenta que a dextrose, o que pode ser vantajoso em treinos de longa duração.",
+    subs: [
+      { name: "Dextrose", ratio: 1.0, quality: "ideal", note: "IG ainda maior. Troca direta para pós-treino." },
+      { name: "Gel de carboidrato (1 sachê)", ratio: null, quality: "ok", note: "Conveniente durante o treino. Composição similar." },
+      { name: "Batata-doce cozida", ratio: null, quality: "emergencia", note: "IG bem menor. Só use como pré-treino distante (1h+), não como substituto imediato." },
+    ]
+  },
+  {
+    name: "Gel de carboidrato",
+    aliases: ["gel de carboidrato", "gel energético", "gel"],
+    category: "carboidrato", categoryLabel: "Carboidrato (suplemento)",
+    macros: { kcal: 100, prot: 0, carb: 25, gord: 0 },
+    function: "Carboidrato concentrado de rápida absorção, em formato prático para uso durante treinos e provas de endurance (corrida, ciclismo, triathlon). Cada sachê fornece ~25g de carboidrato. Não indicado fora do contexto de treino prolongado.",
+    subs: [
+      { name: "Dextrose (25g diluída)", ratio: null, quality: "ideal", note: "Mesma quantidade de carboidrato, menor custo." },
+      { name: "Banana madura pequena", ratio: null, quality: "ok", note: "Opção natural. Menos prática durante o treino, mas equivalente funcional." },
+      { name: "Bebida esportiva 6% CHO (400ml)", ratio: null, quality: "ok", note: "Hidratação + carboidrato. Boa para treinos com suor intenso." },
+    ]
+  },
+  {
+    name: "Bebida esportiva 6% CHO",
+    aliases: ["bebida esportiva", "isotônico", "isotônico 6%"],
+    category: "carboidrato", categoryLabel: "Carboidrato + Eletrólitos",
+    macros: { kcal: 24, prot: 0, carb: 6, gord: 0 },
+    function: "Solução de carboidrato + eletrólitos (sódio, potássio) para hidratação durante treinos de alta intensidade ou longa duração. A concentração de 6% de carboidrato é a ideal para absorção gástrica sem desconforto. Indicada quando o treino passa de 60 minutos com intensidade elevada.",
+    subs: [
+      { name: "Água de coco", ratio: 1.0, quality: "ok", note: "Eletrólitos naturais com menos carboidrato. Boa para treinos moderados." },
+      { name: "Água + pitada de sal + dextrose (200ml)", ratio: null, quality: "ok", note: "Versão caseira do isotônico. Funcional e de baixo custo." },
+    ]
+  },
+  {
+    name: "Água de coco",
+    aliases: ["água de coco", "agua de coco"],
+    category: "misto", categoryLabel: "Eletrólitos + Carboidrato",
+    macros: { kcal: 19, prot: 0.7, carb: 3.7, gord: 0.2 },
+    function: "Fonte natural de eletrólitos (potássio, sódio, magnésio) e carboidrato leve. Ideal para hidratação após treinos moderados ou como bebida do dia a dia. Não substitui uma bebida esportiva em treinos de alta intensidade pela menor concentração de sódio.",
+    subs: [
+      { name: "Bebida esportiva 6% CHO", ratio: 1.0, quality: "ok", note: "Maior concentração de carboidrato e sódio. Prefira em treinos intensos." },
+      { name: "Água mineral + banana", ratio: null, quality: "ok", note: "Potássio da banana compensa a falta de eletrólitos." },
+    ]
+  },
+
+  // ── CARBOIDRATOS ──
+  {
+    name: "Arroz branco cozido",
+    aliases: ["arroz", "arroz branco", "arroz cozido"],
+    category: "carboidrato",
+    categoryLabel: "Carboidrato",
+    macros: { kcal: 130, prot: 2.7, carb: 28, gord: 0.3 },
+    function: "Carboidrato de digestão intermediária, base energética para treinos. Fornece glicose para repor glicogênio muscular. Neutro no sabor, combina com qualquer preparação proteica.",
+    subs: [
+      { name: "Batata-doce cozida", ratio: 1.4, quality: "ideal", note: "Índice glicêmico levemente menor. Adiciona vitamina A e fibra. Troca interessante para pré-treino." },
+      { name: "Mandioca cozida (aipim)", ratio: 1.3, quality: "ideal", note: "Energia equivalente. Boa palatabilidade. Levemente mais densa em calorias — atenção à gramagem." },
+      { name: "Macarrão cozido (al dente)", ratio: 1.1, quality: "ideal", note: "Carboidrato equivalente. Al dente tem IG menor. Prefira versão integral quando disponível." },
+      { name: "Arroz integral cozido", ratio: 1.1, quality: "ideal", note: "Mais fibra e micronutrientes. Saciedade levemente maior. Troca ideal a longo prazo." },
+      { name: "Quinoa cozida", ratio: 1.2, quality: "ok", note: "Acrescenta proteína completa (8g/100g). Excelente troca nutricional, porém custo mais alto." },
+      { name: "Batata inglesa cozida", ratio: 1.6, quality: "ok", note: "Índice glicêmico maior. Prefira pós-treino quando o pico insulínico é benéfico." },
+      { name: "Pão de forma integral (fatias)", ratio: 0.7, quality: "emergencia", note: "Menos nutritivo, mais processado. Use em situações sem outra opção. Prefira versão integral." },
+    ]
+  },
+  {
+    name: "Batata-doce cozida",
+    aliases: ["batata doce", "batata-doce"],
+    category: "carboidrato",
+    categoryLabel: "Carboidrato",
+    macros: { kcal: 86, prot: 1.6, carb: 20, gord: 0.1 },
+    function: "Carboidrato complexo de baixo índice glicêmico. Ideal como pré-treino por fornecer energia sustentada. Rica em betacaroteno, potássio e vitamina C, que auxiliam na recuperação muscular.",
+    subs: [
+      { name: "Mandioca cozida", ratio: 0.9, quality: "ideal", note: "Equivalente funcional. Levemente mais calórica. Troca direta." },
+      { name: "Arroz branco cozido", ratio: 0.72, quality: "ideal", note: "Índice glicêmico maior. Funciona bem, especialmente pré-treino." },
+      { name: "Inhame cozido", ratio: 1.0, quality: "ideal", note: "Perfil glicêmico muito similar. Adiciona fibras prebióticas. Ótima troca." },
+      { name: "Abóbora cozida", ratio: 2.2, quality: "ok", note: "Muito menos densa em calorias. Aumente bastante a gramagem para equivalência energética." },
+      { name: "Banana prata (madura)", ratio: 0.85, quality: "ok", note: "IG mais alto. Prefira pós-treino. Adiciona potássio, excelente para câimbras." },
+    ]
+  },
+  {
+    name: "Aveia em flocos",
+    aliases: ["aveia", "aveia flocos", "aveia em flocos"],
+    category: "misto",
+    categoryLabel: "Carboidrato + Fibra",
+    macros: { kcal: 389, prot: 17, carb: 66, gord: 7 },
+    function: "Carboidrato de baixo índice glicêmico com betaglucana (fibra solúvel que reduz colesterol e melhora saciedade). Boa fonte de proteína vegetal. Ideal no café da manhã ou pré-treino distante. Sustenta energia sem pico glicêmico.",
+    subs: [
+      { name: "Granola (sem açúcar)", ratio: 1.0, quality: "ok", note: "Perfil similar, porém verificar adição de açúcar. Prefira versões naturais." },
+      { name: "Cuscuz de milho", ratio: 1.3, quality: "ok", note: "Mais carboidrato simples, menos fibra. Funcional em contextos pré-treino." },
+      { name: "Tapioca (goma)", ratio: 1.0, quality: "emergencia", note: "Carboidrato puro de alto IG. Perde a fibra da aveia. Use somente quando não houver outra opção." },
+    ]
+  },
+  {
+    name: "Pão integral",
+    aliases: ["pão integral", "pão de forma integral", "torrada integral"],
+    category: "carboidrato",
+    categoryLabel: "Carboidrato",
+    macros: { kcal: 247, prot: 9, carb: 41, gord: 4.2 },
+    function: "Carboidrato conveniente para refeições rápidas, especialmente café da manhã e lanches. O pão integral oferece fibra e B vitaminas em relação ao branco. Funciona bem como pré-treino leve por ser prático e de fácil digestão.",
+    subs: [
+      { name: "Tapioca (2 discos pequenos)", ratio: null, quality: "ideal", note: "Sem glúten, carboidrato limpo. Adapta bem ao café da manhã." },
+      { name: "Batata-doce cozida (fatias)", ratio: 1.3, quality: "ideal", note: "Mais nutritiva, menos processada. Troca superior nutricionalmente." },
+      { name: "Aveia em flocos (mingau)", ratio: 0.6, quality: "ok", note: "Menor quantidade para equivalência. Adiciona fibra e saciedade." },
+      { name: "Pão de queijo (pequeno)", ratio: 1.0, quality: "emergencia", note: "Troca o carboidrato por gordura. Use esporadicamente, não como regra." },
+    ]
+  },
+  {
+    name: "Banana",
+    aliases: ["banana", "banana prata", "banana nanica"],
+    category: "carboidrato",
+    categoryLabel: "Carboidrato + Potássio",
+    macros: { kcal: 89, prot: 1.1, carb: 23, gord: 0.3 },
+    function: "Carboidrato de rápida absorção — excelente pré-treino (20-30 min antes) ou pós-treino imediato. O potássio auxilia na contração muscular e previne câimbras. Prática, sem preparo e alta palatabilidade.",
+    subs: [
+      { name: "Manga (pedaços)", ratio: 1.1, quality: "ideal", note: "Carboidrato equivalente com vitamina C. Troca fácil." },
+      { name: "Uva (cacho pequeno)", ratio: 1.0, quality: "ideal", note: "IG similar. Glicose de rápida absorção. Funciona bem pré-treino." },
+      { name: "Maçã média", ratio: 1.3, quality: "ok", note: "IG menor. Absorção mais lenta — preferível pré-treino mais distante (1h antes)." },
+      { name: "Barra de cereal (sem cobertura)", ratio: null, quality: "emergencia", note: "Conveniente, mas geralmente processada. Use somente quando não houver fruta disponível." },
+    ]
+  },
+
+  // ── GORDURAS ──
+  {
+    name: "Azeite de oliva",
+    aliases: ["azeite", "azeite de oliva", "azeite extravirgem"],
+    category: "gordura",
+    categoryLabel: "Gordura Boa",
+    macros: { kcal: 884, prot: 0, carb: 0, gord: 100 },
+    function: "Gordura monoinsaturada (oleico) com potente ação anti-inflamatória. Auxilia na absorção de vitaminas lipossolúveis (A, D, E, K) e na produção de hormônios. Use no preparo ou finalizando a refeição — não para fritar em alta temperatura.",
+    subs: [
+      { name: "Óleo de abacate", ratio: 1.0, quality: "ideal", note: "Perfil lipídico muito similar. Ponto de fumaça mais alto — melhor para cocção." },
+      { name: "Abacate (polpa)", ratio: 5.5, quality: "ideal", note: "Gordura integral com fibra. Excelente troca — acrescenta micronutrientes e saciedade." },
+      { name: "Óleo de coco (extra virgem)", ratio: 1.0, quality: "ok", note: "Gordura saturada de cadeia média. Não tem o mesmo perfil anti-inflamatório. Use pontualmente." },
+      { name: "Pasta de amendoim (integral)", ratio: 1.5, quality: "ok", note: "Adiciona proteína. Troca mais calórica em volume — atenção à gramagem total." },
+    ]
+  },
+  {
+    name: "Abacate",
+    aliases: ["abacate"],
+    category: "gordura",
+    categoryLabel: "Gordura + Fibra",
+    macros: { kcal: 160, prot: 2, carb: 9, gord: 15 },
+    function: "Fonte de gordura monoinsaturada, fibra e potássio. Aumenta a absorção de carotenoides de outros alimentos da refeição. Melhora saciedade e sustenta a produção hormonal. Ideal em saladas, lanches ou café da manhã.",
+    subs: [
+      { name: "Azeite de oliva", ratio: 0.18, quality: "ideal", note: "Para equivalência de gordura. Perde a fibra — compense com mais vegetais." },
+      { name: "Pasta de amendoim (integral, sem adição)", ratio: 0.55, quality: "ok", note: "Adiciona proteína. Troca interessante em refeições ricas em carboidrato." },
+      { name: "Castanha-do-pará (2-3 unidades)", ratio: null, quality: "ok", note: "Gordura boa + selênio (antioxidante importante). Use como complemento." },
+    ]
+  },
+  {
+    name: "Pasta de amendoim",
+    aliases: ["pasta de amendoim", "amendoim", "manteiga de amendoim"],
+    category: "gordura",
+    categoryLabel: "Gordura + Proteína",
+    macros: { kcal: 588, prot: 25, carb: 20, gord: 50 },
+    function: "Combinação de gordura insaturada e proteína vegetal. Boa opção em lanches pré ou pós-treino para manter energia e contribuir com a meta proteica. Prefira versão integral sem adição de açúcar ou óleo.",
+    subs: [
+      { name: "Pasta de castanha de caju", ratio: 1.0, quality: "ideal", note: "Perfil lipídico muito similar. Troca direta." },
+      { name: "Abacate (polpa)", ratio: 2.5, quality: "ok", note: "Menos proteína, mais fibra. Troca a densidade calórica." },
+      { name: "Castanhas (mix)", ratio: 0.7, quality: "ok", note: "Gordura similar, menos proteína. Bom como lanche seco." },
+    ]
+  },
+
+  // ── TUBÉRCULOS ──
+  {
+    name: "Batata inglesa cozida",
+    aliases: ["batata inglesa", "batata cozida", "batata"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 87, prot: 2, carb: 20, gord: 0.1 },
+    function: "Carboidrato de índice glicêmico alto, especialmente após o cozimento. Ideal para o pós-treino imediato, quando o pico insulínico favorece a captação de glicose pelo músculo. Versátil e de fácil preparo.",
+    subs: [
+      { name: "Batata-doce cozida", ratio: 0.95, quality: "ideal", note: "IG menor, mais micronutrientes. Troca superior para pré-treino." },
+      { name: "Arroz branco cozido", ratio: 0.65, quality: "ideal", note: "Mais concentrado em carboidrato. Ajuste a gramagem." },
+      { name: "Mandioca cozida", ratio: 1.1, quality: "ok", note: "Levemente mais calórica. Troca funcional." },
+    ]
+  },
+  {
+    name: "Mandioca cozida",
+    aliases: ["mandioca", "aipim", "macaxeira", "mandioca cozida"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 125, prot: 0.6, carb: 30, gord: 0.3 },
+    function: "Carboidrato de digestão intermediária, base da alimentação brasileira. Fornece energia sustentada e é isenta de glúten. Alta palatabilidade. Levemente mais calórica que a batata-doce pelo maior teor de amido.",
+    subs: [
+      { name: "Batata-doce cozida", ratio: 0.85, quality: "ideal", note: "Mais micronutrientes e fibra. Troca superior." },
+      { name: "Arroz branco cozido", ratio: 0.72, quality: "ideal", note: "Mais concentrado. Ajuste a gramagem." },
+      { name: "Inhame cozido", ratio: 1.0, quality: "ideal", note: "Perfil energético similar com fibra prebiótica. Boa troca." },
+      { name: "Mandioquinha cozida", ratio: 1.0, quality: "ok", note: "Levemente menos calórica. Adiciona sabor adocicado." },
+    ]
+  },
+  {
+    name: "Inhame cozido",
+    aliases: ["inhame", "inhame cozido"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 118, prot: 1.5, carb: 28, gord: 0.2 },
+    function: "Tubérculo com carboidrato de baixo a médio índice glicêmico e fibra prebiótica (alimenta bactérias benéficas do intestino). Rica em potássio e vitamina C. Bom para pré-treino pela energia sustentada.",
+    subs: [
+      { name: "Batata-doce cozida", ratio: 0.95, quality: "ideal", note: "Perfil glicêmico muito similar. Troca direta." },
+      { name: "Mandioca cozida", ratio: 1.0, quality: "ideal", note: "Equivalente funcional, menos fibra." },
+      { name: "Arroz integral cozido", ratio: 0.72, quality: "ok", note: "Mais concentrado em carboidrato. Ajuste a gramagem." },
+    ]
+  },
+  {
+    name: "Mandioquinha cozida",
+    aliases: ["mandioquinha", "batata baroa", "baroa"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 89, prot: 0.8, carb: 21, gord: 0.1 },
+    function: "Tubérculo de baixo índice glicêmico, rico em betacaroteno e vitamina C. Boa opção para refeições pré-treino distante pela digestão lenta e saciedade. Sabor naturalmente adocicado melhora a adesão em dietas restritivas.",
+    subs: [
+      { name: "Batata-doce cozida", ratio: 1.0, quality: "ideal", note: "Perfil glicêmico similar. Troca direta." },
+      { name: "Inhame cozido", ratio: 1.05, quality: "ideal", note: "Mais fibra prebiótica. Boa variação." },
+      { name: "Abóbora cozida", ratio: 2.5, quality: "ok", note: "Muito menos densa em calorias. Aumente bastante a gramagem." },
+    ]
+  },
+  {
+    name: "Arroz integral cozido",
+    aliases: ["arroz integral", "arroz integral cozido"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 124, prot: 2.6, carb: 26, gord: 1 },
+    function: "Versão completa do arroz branco, com o farelo preservado. Menor índice glicêmico, mais fibra, magnésio e vitaminas do complexo B. Produz saciedade mais duradoura. Troca ideal a longo prazo para quem busca melhor controle glicêmico.",
+    subs: [
+      { name: "Arroz branco cozido", ratio: 0.95, quality: "ideal", note: "IG maior, menos fibra. Troca aceitável em refeições pós-treino." },
+      { name: "Quinoa cozida", ratio: 1.0, quality: "ideal", note: "Acrescenta proteína completa. Troca superior nutricionalmente." },
+      { name: "Cuscuz cozido", ratio: 1.0, quality: "ok", note: "Menos fibra, mesmo carboidrato aproximado. Opção rápida." },
+    ]
+  },
+  {
+    name: "Quinoa cozida",
+    aliases: ["quinoa", "quinoa cozida"],
+    category: "misto", categoryLabel: "Carboidrato + Proteína",
+    macros: { kcal: 120, prot: 4.4, carb: 22, gord: 1.9 },
+    function: "Pseudocereal único por ser uma proteína completa (contém todos os aminoácidos essenciais). Carboidrato de médio IG com fibra. Excelente para refeições que precisam de carboidrato e proteína vegetal ao mesmo tempo.",
+    subs: [
+      { name: "Arroz integral cozido", ratio: 1.0, quality: "ok", note: "Menos proteína, mesma energia. Complementar com leguminosa." },
+      { name: "Lentilha cozida", ratio: 1.0, quality: "ok", note: "Mais proteína e fibra, menos carboidrato. Boa troca em refeições vegetais." },
+    ]
+  },
+  {
+    name: "Macarrão cozido",
+    aliases: ["macarrão", "macarrao", "massa", "espaguete", "penne"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 131, prot: 5, carb: 25, gord: 1 },
+    function: "Carboidrato de digestão intermediária. Al dente tem índice glicêmico menor que bem cozido. Prático e versátil. Prefira versão integral para maior aporte de fibra e micronutrientes.",
+    subs: [
+      { name: "Arroz branco cozido", ratio: 0.9, quality: "ideal", note: "Carboidrato equivalente. Troca direta." },
+      { name: "Arroz integral cozido", ratio: 1.0, quality: "ideal", note: "Mais fibra, IG menor. Troca superior." },
+      { name: "Batata-doce cozida", ratio: 1.3, quality: "ok", note: "Mais micronutrientes, menos carboidrato concentrado." },
+    ]
+  },
+  {
+    name: "Cuscuz cozido",
+    aliases: ["cuscuz", "cuscuz cozido", "couscous"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 112, prot: 3.8, carb: 23, gord: 0.2 },
+    function: "Carboidrato de preparo rápido, base cultural nordestina. Índice glicêmico moderado. Versátil: combina com ovo, sardinha e queijo para refeições completas. Isento de gordura, fácil de carregar e preparar.",
+    subs: [
+      { name: "Arroz branco cozido", ratio: 0.85, quality: "ideal", note: "Carboidrato equivalente. Ajuste leve na gramagem." },
+      { name: "Tapioca", ratio: 0.85, quality: "ok", note: "IG maior. Bom pré-treino próximo, não para refeições principais." },
+      { name: "Aveia em flocos", ratio: 0.55, quality: "ok", note: "Menos carboidrato por grama, mais fibra. Ajuste a quantidade." },
+    ]
+  },
+  {
+    name: "Pão francês",
+    aliases: ["pão francês", "pao frances", "pãozinho"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 270, prot: 8, carb: 53, gord: 3 },
+    function: "Carboidrato de índice glicêmico alto. Prático e de alta palatabilidade. Melhor aproveitado no pós-treino ou café da manhã. Sem fibra significativa. Combine com ovo, queijo ou pasta de amendoim para equilibrar o pico glicêmico.",
+    subs: [
+      { name: "Pão de forma integral", ratio: 0.9, quality: "ok", note: "Mais fibra, IG menor. Troca superior nutricionalmente." },
+      { name: "Tapioca", ratio: 0.75, quality: "ok", note: "Sem glúten. IG similar mas sem os aditivos do pão." },
+      { name: "Batata-doce cozida", ratio: 1.2, quality: "ok", note: "IG menor, mais micronutrientes. Requer preparo." },
+    ]
+  },
+  {
+    name: "Pão de forma branco",
+    aliases: ["pão de forma branco", "pao de forma branco", "pão branco"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 267, prot: 8, carb: 50, gord: 4 },
+    function: "Carboidrato prático, de alto IG. Útil no pós-treino ou quando conveniência é prioridade. Sem fibra e com aditivos. Sempre combine com proteína para minimizar o pico glicêmico.",
+    subs: [
+      { name: "Pão de forma integral", ratio: 1.0, quality: "ideal", note: "Mesma praticidade, mais fibra e micronutrientes. Troca direta e superior." },
+      { name: "Torrada integral", ratio: 0.85, quality: "ideal", note: "Mais crocante, IG similar ao integral. Boa opção." },
+      { name: "Tapioca", ratio: 0.75, quality: "ok", note: "Sem glúten. IG alto similar, sem aditivos." },
+    ]
+  },
+  {
+    name: "Torrada integral",
+    aliases: ["torrada integral", "torrada"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 358, prot: 12, carb: 65, gord: 5 },
+    function: "Carboidrato prático e crocante, com fibra. Mais densa em calorias que o pão pelo baixo teor de água. Boa para lanches rápidos com queijo cottage, pasta de amendoim ou ovo. Combine com proteína para saciedade.",
+    subs: [
+      { name: "Pão de forma integral (1 fatia = ~1,5 torrada)", ratio: null, quality: "ideal", note: "Mesma fibra, menos calorias pela maior quantidade de água." },
+      { name: "Bolacha água e sal (versão integral)", ratio: 1.0, quality: "ok", note: "Perfil calórico similar. Menos fibra." },
+      { name: "Aveia em flocos (mingau)", ratio: 0.55, quality: "ok", note: "Mais fibra e saciedade. Requer preparo." },
+    ]
+  },
+  {
+    name: "Bolacha água e sal",
+    aliases: ["bolacha água e sal", "biscoito água e sal", "cream cracker"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 428, prot: 9, carb: 70, gord: 12 },
+    function: "Carboidrato prático com algum teor de gordura. Alta densidade calórica. Uso ocasional como lanche de emergência com atum ou queijo. Não é uma fonte ideal de carboidrato pelo processamento e teor de sódio.",
+    subs: [
+      { name: "Torrada integral", ratio: 1.0, quality: "ideal", note: "Mais fibra, menos gordura. Troca superior." },
+      { name: "Pão de forma integral", ratio: 0.75, quality: "ideal", note: "Menos calórico por porção, mais nutritivo." },
+      { name: "Aveia em flocos (mingau)", ratio: 0.45, quality: "ok", note: "Mais fibra, menos processado. Requer preparo." },
+    ]
+  },
+  {
+    name: "Granola tradicional",
+    aliases: ["granola", "granola tradicional"],
+    category: "misto", categoryLabel: "Carboidrato + Gordura",
+    macros: { kcal: 471, prot: 10, carb: 64, gord: 20 },
+    function: "Mistura de aveia, cereais, sementes e gordura. Alta densidade calórica. Útil para adicionar textura e energia em iogurte ou frutas. Atenção ao açúcar adicionado — prefira versões sem ou com mel. Melhor em contextos de bulking ou manutenção.",
+    subs: [
+      { name: "Aveia em flocos", ratio: 0.7, quality: "ideal", note: "Menos calórica, menos gordura. Troca superior para cutting." },
+      { name: "Mix de castanhas + aveia", ratio: null, quality: "ok", note: "Versão caseira mais controlada. Menos açúcar." },
+    ]
+  },
+
+  // ── FRUTAS ──
+  {
+    name: "Maçã",
+    aliases: ["maçã", "maca", "maça"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 52, prot: 0.3, carb: 14, gord: 0.2 },
+    function: "Fruta de baixo IG, rica em quercetina (anti-inflamatória) e pectina (fibra solúvel). Boa para lanches fora de casa pela praticidade. Ideal pré-treino distante (1h+) pela absorção lenta.",
+    subs: [
+      { name: "Pera", ratio: 1.0, quality: "ideal", note: "Perfil glicêmico muito similar. Troca direta." },
+      { name: "Banana prata", ratio: 0.8, quality: "ok", note: "IG maior. Melhor para pré-treino próximo." },
+      { name: "Laranja", ratio: 1.1, quality: "ok", note: "Mais vitamina C, IG similar. Boa troca." },
+    ]
+  },
+  {
+    name: "Laranja",
+    aliases: ["laranja"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 47, prot: 0.9, carb: 12, gord: 0.1 },
+    function: "Fonte de vitamina C, que aumenta a absorção de ferro não-heme e tem ação antioxidante. Carboidrato de IG moderado com fibra. Boa para incluir em refeições pré ou pós-treino. Prefira a fruta inteira ao suco (mais fibra, menos pico glicêmico).",
+    subs: [
+      { name: "Maçã", ratio: 1.0, quality: "ideal", note: "IG similar. Troca direta." },
+      { name: "Manga (pedaços)", ratio: 0.9, quality: "ok", note: "Mais calórica, mais vitamina A. IG levemente maior." },
+      { name: "Morango", ratio: 1.5, quality: "ok", note: "Menos calórico, mais antioxidante. Aumente a porção." },
+    ]
+  },
+  {
+    name: "Manga",
+    aliases: ["manga"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 65, prot: 0.5, carb: 17, gord: 0.3 },
+    function: "Fruta tropical de IG moderado a alto, rica em betacaroteno, vitamina C e mangiferina (anti-inflamatório). Boa para pré ou pós-treino. Atenção ao tamanho da porção em fases de cutting.",
+    subs: [
+      { name: "Banana prata", ratio: 0.85, quality: "ok", note: "IG similar. Troca direta pré-treino." },
+      { name: "Abacaxi (pedaços)", ratio: 1.1, quality: "ok", note: "IG similar, adiciona bromelina (anti-inflamatória). Boa troca." },
+      { name: "Mamão", ratio: 1.3, quality: "ok", note: "Menos calórico, mais digestivo. Aumente a porção." },
+    ]
+  },
+  {
+    name: "Abacaxi",
+    aliases: ["abacaxi"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 50, prot: 0.5, carb: 13, gord: 0.1 },
+    function: "Fruta refrescante com bromelina — enzima com ação anti-inflamatória e que auxilia na digestão de proteínas. IG moderado. Boa para lanches pós-treino ou em combinação com iogurte grego.",
+    subs: [
+      { name: "Manga (pedaços)", ratio: 0.9, quality: "ok", note: "IG similar, mais calórica. Troca fácil." },
+      { name: "Laranja", ratio: 1.0, quality: "ok", note: "Mais vitamina C, IG similar." },
+      { name: "Morango", ratio: 1.6, quality: "ok", note: "Menos calórico. Aumente a porção." },
+    ]
+  },
+  {
+    name: "Mamão",
+    aliases: ["mamão", "mamao", "mamão papaia"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 43, prot: 0.5, carb: 11, gord: 0.3 },
+    function: "Fruta de baixas calorias, rica em papaína (enzima digestiva) e vitamina C. Excelente para saúde intestinal e redução de inchaço. Bom para lanches leves. Contribui com betacaroteno e vitamina A.",
+    subs: [
+      { name: "Melancia (fatia)", ratio: 1.5, quality: "ideal", note: "Perfil calórico similar, alta hidratação. Troca direta." },
+      { name: "Maçã", ratio: 0.9, quality: "ok", note: "Mais fibra, IG menor. Menos digestivo que o mamão." },
+    ]
+  },
+  {
+    name: "Melancia",
+    aliases: ["melancia"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 30, prot: 0.6, carb: 8, gord: 0.2 },
+    function: "Fruta com altíssimo teor de água (~92%), rica em citrulina — aminoácido que melhora o fluxo sanguíneo e reduz dor muscular pós-treino. Baixíssima em calorias. Excelente hidratação no verão ou pós-treino.",
+    subs: [
+      { name: "Mamão (fatias)", ratio: 0.7, quality: "ideal", note: "Ligeiramente mais calórico. Troca fácil." },
+      { name: "Morango", ratio: 0.9, quality: "ideal", note: "Calorias similares, mais antioxidante. Troca direta." },
+      { name: "Laranja", ratio: 0.6, quality: "ok", note: "Mais carboidrato e vitamina C. Reduz a porção." },
+    ]
+  },
+  {
+    name: "Morango",
+    aliases: ["morango", "morangos"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 32, prot: 0.7, carb: 7.7, gord: 0.3 },
+    function: "Fruta de baixíssimas calorias, alta em vitamina C e antioxidantes (antocianinas). Boa para incluir em grande volume sem comprometer o déficit calórico. Combina bem com iogurte grego, aveia e cottage.",
+    subs: [
+      { name: "Framboesa", ratio: 1.0, quality: "ideal", note: "Perfil calórico e antioxidante muito similar. Troca direta." },
+      { name: "Amora", ratio: 1.0, quality: "ideal", note: "Mesmas calorias, alto teor de fibra. Ótima troca." },
+      { name: "Mirtilo (blueberry)", ratio: 1.0, quality: "ideal", note: "Mais antioxidante, mesmo perfil calórico. Custo mais alto." },
+    ]
+  },
+  {
+    name: "Mirtilo (blueberry)",
+    aliases: ["mirtilo", "blueberry", "mirtilo blueberry"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 57, prot: 0.7, carb: 14, gord: 0.3 },
+    function: "Uma das frutas com maior concentração de antioxidantes (antocianinas). Reduz estresse oxidativo pós-treino e inflamação muscular. Melhora cognição e saúde cardiovascular. Custo mais elevado, mas alto impacto por porção.",
+    subs: [
+      { name: "Morango", ratio: 1.0, quality: "ideal", note: "Menos antioxidante, mesmas calorias. Custo menor." },
+      { name: "Amora", ratio: 1.0, quality: "ideal", note: "Antioxidante equivalente, mais fibra. Boa troca." },
+      { name: "Framboesa", ratio: 1.0, quality: "ideal", note: "Perfil antioxidante similar, mais fibra." },
+    ]
+  },
+  {
+    name: "Framboesa",
+    aliases: ["framboesa"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 52, prot: 1.2, carb: 12, gord: 0.7 },
+    function: "Fruta rica em fibra e antioxidantes com baixo IG. Uma das frutas com maior teor de fibra (6,5g/100g), favorecendo saciedade e saúde intestinal. Boa adicionada ao iogurte grego ou aveia.",
+    subs: [
+      { name: "Morango", ratio: 1.0, quality: "ideal", note: "Troca direta em sabor e calorias." },
+      { name: "Amora", ratio: 1.0, quality: "ideal", note: "Fibra similar, antioxidante alto. Ótima troca." },
+      { name: "Mirtilo", ratio: 1.0, quality: "ideal", note: "Mais antioxidante." },
+    ]
+  },
+  {
+    name: "Amora",
+    aliases: ["amora", "amoras"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 43, prot: 1.4, carb: 10, gord: 0.5 },
+    function: "Fruta com alto teor de fibra e antocianinas. Baixíssimas calorias com excelente perfil nutricional. Combina bem com iogurte, aveia e shakes proteicos.",
+    subs: [
+      { name: "Mirtilo", ratio: 1.0, quality: "ideal", note: "Antioxidante similar. Troca direta." },
+      { name: "Morango", ratio: 1.0, quality: "ideal", note: "Mesmas calorias. Troca fácil." },
+      { name: "Framboesa", ratio: 1.0, quality: "ideal", note: "Fibra equivalente." },
+    ]
+  },
+  {
+    name: "Pera",
+    aliases: ["pera"],
+    category: "carboidrato", categoryLabel: "Fruta",
+    macros: { kcal: 57, prot: 0.4, carb: 15, gord: 0.1 },
+    function: "Fruta de IG baixo a moderado, rica em fibra (especialmente na casca) e vitamina C. Boa para saciedade. Ideal em lanches ou café da manhã. Consuma com casca para aproveitar a fibra.",
+    subs: [
+      { name: "Maçã", ratio: 1.0, quality: "ideal", note: "Perfil calórico e de fibra muito similar. Troca direta." },
+      { name: "Laranja", ratio: 0.95, quality: "ok", note: "Mais vitamina C, IG similar." },
+    ]
+  },
+  {
+    name: "Açaí polpa pura (s/ açúcar)",
+    aliases: ["açaí", "acai", "açaí polpa", "açaí sem açúcar"],
+    category: "misto", categoryLabel: "Gordura + Carboidrato",
+    macros: { kcal: 70, prot: 1.2, carb: 6, gord: 5 },
+    function: "Rica em antocianinas (potentes antioxidantes), ácidos graxos insaturados e fibra. Auxiliam na recuperação pós-treino e na saúde cardiovascular. Atenção: a versão pura é de baixo açúcar. Tigelas com granola, mel e xarope de guaraná têm calorias muito maiores.",
+    subs: [
+      { name: "Mirtilo + azeite (combinação)", ratio: null, quality: "ok", note: "Reproduz o perfil antioxidante + gordura boa do açaí." },
+      { name: "Abacate (polpa)", ratio: 0.6, quality: "ok", note: "Gordura boa similar, menos antioxidante." },
+    ]
+  },
+  {
+    name: "Banana-da-terra cozida",
+    aliases: ["banana da terra", "banana-da-terra", "banana terra cozida"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 122, prot: 1.3, carb: 31, gord: 0.2 },
+    function: "Carboidrato de alto volume e baixo IG quando cozida (amido resistente). Funciona bem como substituto do arroz ou batata em refeições principais. Rica em potássio e vitaminas A e C.",
+    subs: [
+      { name: "Batata-doce cozida", ratio: 0.9, quality: "ideal", note: "Perfil glicêmico similar. Troca direta." },
+      { name: "Mandioca cozida", ratio: 1.0, quality: "ideal", note: "Energia equivalente. Menos vitaminas." },
+      { name: "Arroz branco cozido", ratio: 0.65, quality: "ok", note: "Mais concentrado. Ajuste a gramagem." },
+    ]
+  },
+  {
+    name: "Tâmara seca",
+    aliases: ["tâmara", "tamara", "tâmaras secas"],
+    category: "carboidrato", categoryLabel: "Carboidrato (alto IG)",
+    macros: { kcal: 282, prot: 2.5, carb: 75, gord: 0.4 },
+    function: "Carboidrato concentrado de alta absorção, rico em potássio, magnésio e fibra. Boa opção pré-treino (1-2 unidades) para energia rápida e natural. Alta palatabilidade como substituto de doces. Use em pequenas quantidades pelo alto valor calórico.",
+    subs: [
+      { name: "Uva passa", ratio: 1.0, quality: "ideal", note: "Energia similar. Troca direta em receitas." },
+      { name: "Banana prata madura", ratio: null, quality: "ok", note: "IG similar, mais volume, menos concentrado." },
+    ]
+  },
+  {
+    name: "Uva passa",
+    aliases: ["uva passa", "uvas passas", "passa de uva"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 299, prot: 3.1, carb: 79, gord: 0.5 },
+    function: "Uva desidratada, concentrada em açúcar natural, ferro e potássio. Alta densidade calórica. Útil em small doses para enriquecer receitas, lanches secos ou pré-treinos de alta intensidade. Use com moderação em cutting.",
+    subs: [
+      { name: "Tâmara seca", ratio: 1.0, quality: "ideal", note: "Carboidrato e energia equivalentes. Troca direta." },
+      { name: "Banana madura (2 médias)", ratio: null, quality: "ok", note: "Menos concentrada, mesma energia em maior volume." },
+    ]
+  },
+
+  // ── GORDURAS ──
+  {
+    name: "Castanha-do-pará",
+    aliases: ["castanha do pará", "castanha do para", "castanha pará"],
+    category: "gordura", categoryLabel: "Gordura + Selênio",
+    macros: { kcal: 659, prot: 14, carb: 12, gord: 67 },
+    function: "A maior fonte alimentar de selênio — 1 unidade cobre 100% da necessidade diária. O selênio é essencial para a função da tireoide, proteção antioxidante e imunidade. Use com moderação: 1-2 unidades por dia são suficientes.",
+    subs: [
+      { name: "Amêndoa (5-6 unidades)", ratio: null, quality: "ok", note: "Menos selênio, mais vitamina E. Boa alternativa de gordura boa." },
+      { name: "Noz (2 metades)", ratio: null, quality: "ok", note: "Rica em ômega-3 vegetal. Troca de gordura boa." },
+    ]
+  },
+  {
+    name: "Amêndoa",
+    aliases: ["amêndoa", "amendoa", "amêndoas"],
+    category: "gordura", categoryLabel: "Gordura + Vitamina E",
+    macros: { kcal: 579, prot: 21, carb: 22, gord: 50 },
+    function: "Rica em vitamina E (antioxidante que protege as membranas celulares), gordura monoinsaturada, magnésio e fibra. O magnésio auxilia na síntese proteica e contração muscular. 20-25g (um punhado) é a porção recomendada.",
+    subs: [
+      { name: "Castanha de caju", ratio: 1.0, quality: "ideal", note: "Perfil calórico similar. Menos vitamina E, mais zinco." },
+      { name: "Noz", ratio: 1.0, quality: "ok", note: "Mais ômega-3 vegetal. Troca interessante." },
+      { name: "Pasta de amendoim (integral)", ratio: 0.8, quality: "ok", note: "Mais proteína, perfil de gordura similar." },
+    ]
+  },
+  {
+    name: "Castanha de caju",
+    aliases: ["castanha de caju", "caju", "castanha caju"],
+    category: "gordura", categoryLabel: "Gordura + Zinco",
+    macros: { kcal: 553, prot: 18, carb: 30, gord: 44 },
+    function: "Oleaginosa com mais carboidrato que as demais, por isso levemente menos calórica por grama de gordura. Rica em zinco (importante para testosterona e imunidade) e cobre. Combina bem com frutas e iogurte.",
+    subs: [
+      { name: "Amêndoa", ratio: 1.0, quality: "ideal", note: "Menos carboidrato, mais vitamina E. Troca direta." },
+      { name: "Noz", ratio: 1.0, quality: "ok", note: "Mais ômega-3. Perfil diferente, mesma função." },
+      { name: "Pasta de amendoim (integral)", ratio: 0.85, quality: "ok", note: "Mais proteína, gordura similar." },
+    ]
+  },
+  {
+    name: "Noz",
+    aliases: ["noz", "nozes"],
+    category: "gordura", categoryLabel: "Gordura + Ômega-3",
+    macros: { kcal: 654, prot: 15, carb: 14, gord: 65 },
+    function: "A única oleaginosa com quantidade significativa de ômega-3 vegetal (ALA). Rica em polifenóis com ação anti-inflamatória. Associada a melhora da saúde cardiovascular e cognitiva. 4-5 metades por dia são suficientes.",
+    subs: [
+      { name: "Castanha-do-pará (1-2 un)", ratio: null, quality: "ok", note: "Menos ômega-3, mais selênio. Boa complementação." },
+      { name: "Amêndoa", ratio: 1.0, quality: "ok", note: "Menos ômega-3, mais vitamina E." },
+      { name: "Chia (1 colher de sopa)", ratio: null, quality: "ok", note: "Mais ômega-3 por grama. Menos calórica em volume." },
+    ]
+  },
+  {
+    name: "Chia",
+    aliases: ["chia", "semente de chia"],
+    category: "gordura", categoryLabel: "Gordura + Fibra + Ômega-3",
+    macros: { kcal: 486, prot: 17, carb: 42, gord: 31 },
+    function: "Semente com alto teor de ômega-3 vegetal, fibra solúvel e insolúvel, além de proteína. 1 colher de sopa (15g) fornece ~3g de ômega-3 ALA e ~5g de fibra. A fibra solúvel forma gel no estômago, aumentando saciedade. Adicione em iogurte, aveia ou shakes.",
+    subs: [
+      { name: "Linhaça (moída)", ratio: 1.0, quality: "ideal", note: "Perfil de ômega-3 e fibra muito similar. Troca direta. Prefira moída para melhor absorção." },
+      { name: "Semente de abóbora", ratio: 1.0, quality: "ok", note: "Mais proteína e zinco, menos ômega-3." },
+      { name: "Noz (2 metades)", ratio: null, quality: "ok", note: "Mesmo ômega-3 vegetal em formato diferente." },
+    ]
+  },
+  {
+    name: "Linhaça",
+    aliases: ["linhaça", "linhaca", "semente de linhaça"],
+    category: "gordura", categoryLabel: "Gordura + Fibra + Ômega-3",
+    macros: { kcal: 534, prot: 18, carb: 29, gord: 42 },
+    function: "Rico em ômega-3 vegetal (ALA), lignanas (fitoestrogênios com ação antioxidante) e fibra. A versão moída tem absorção muito superior à semente inteira. 1 colher de sopa no iogurte ou aveia é a porção usual.",
+    subs: [
+      { name: "Chia", ratio: 1.0, quality: "ideal", note: "Mesmo perfil de ômega-3 e fibra. Troca direta." },
+      { name: "Semente de abóbora", ratio: 1.0, quality: "ok", note: "Mais proteína e zinco, menos ômega-3." },
+    ]
+  },
+  {
+    name: "Semente de abóbora",
+    aliases: ["semente de abóbora", "semente abobora", "pepita"],
+    category: "gordura", categoryLabel: "Gordura + Proteína + Zinco",
+    macros: { kcal: 559, prot: 30, carb: 11, gord: 49 },
+    function: "Uma das sementes mais proteicas (30g/100g) e ricas em zinco — mineral essencial para testosterona, imunidade e síntese proteica. Também contém magnésio e ferro. 20-25g como snack ou no iogurte é uma adição nutritiva.",
+    subs: [
+      { name: "Chia", ratio: 1.0, quality: "ok", note: "Mais ômega-3, menos proteína e zinco." },
+      { name: "Linhaça", ratio: 1.0, quality: "ok", note: "Mais fibra, menos proteína e zinco." },
+      { name: "Amêndoa", ratio: 0.85, quality: "ok", note: "Menos zinco, mais vitamina E." },
+    ]
+  },
+  {
+    name: "Coco fresco",
+    aliases: ["coco", "coco fresco", "carne de coco"],
+    category: "gordura", categoryLabel: "Gordura",
+    macros: { kcal: 354, prot: 3.3, carb: 15, gord: 33 },
+    function: "Rico em triglicerídeos de cadeia média (TCM), que são metabolizados rapidamente como energia. Alta gordura saturada. Uso ocasional e em porções pequenas. Melhor aproveitado em receitas ou smoothies como agente de sabor e energia.",
+    subs: [
+      { name: "Pasta de amendoim (integral)", ratio: 0.7, quality: "ok", note: "Gordura insaturada, mais proteína. Perfil mais favorável a longo prazo." },
+      { name: "Abacate", ratio: 2.0, quality: "ok", note: "Gordura monoinsaturada, menos saturada. Troca superior nutricionalmente." },
+    ]
+  },
+
+  // ── LATICÍNIOS ──
+  {
+    name: "Leite integral",
+    aliases: ["leite integral", "leite"],
+    category: "misto", categoryLabel: "Proteína + Carboidrato + Gordura",
+    macros: { kcal: 61, prot: 3.2, carb: 4.5, gord: 3.3 },
+    function: "Fonte completa de proteína (caseína + soro), carboidrato (lactose) e gordura. Fornece cálcio, fósforo e vitamina D para saúde óssea. O teor de gordura favorece a absorção de vitaminas lipossolúveis. Bom em shakes pós-treino ou como base de refeições.",
+    subs: [
+      { name: "Leite desnatado", ratio: 1.0, quality: "ideal", note: "Mesma proteína e carboidrato, sem gordura. Troca ideal em cutting." },
+      { name: "Iogurte natural integral (100ml equiv.)", ratio: null, quality: "ok", note: "Mais proteína, menos lactose livre. Boa troca." },
+    ]
+  },
+  {
+    name: "Leite desnatado",
+    aliases: ["leite desnatado", "leite sem gordura"],
+    category: "misto", categoryLabel: "Proteína + Carboidrato",
+    macros: { kcal: 35, prot: 3.5, carb: 5, gord: 0.1 },
+    function: "Mesmo perfil proteico do leite integral sem a gordura. Ideal em fases de cutting onde cada caloria conta. Mantém o aporte de cálcio e fósforo. Pode ser usado em shakes, vitaminas e receitas sem impacto calórico significativo.",
+    subs: [
+      { name: "Leite integral", ratio: 1.0, quality: "ok", note: "Adiciona gordura. Use quando a meta de gordura permite." },
+      { name: "Iogurte natural desnatado (diluído)", ratio: null, quality: "ok", note: "Mesma proteína em formato diferente." },
+    ]
+  },
+  {
+    name: "Iogurte natural integral",
+    aliases: ["iogurte natural integral", "iogurte integral"],
+    category: "misto", categoryLabel: "Proteína + Laticínio",
+    macros: { kcal: 61, prot: 3.5, carb: 4.7, gord: 3.3 },
+    function: "Fonte de proteína, cálcio e probióticos. A gordura presente melhora a saciedade e a absorção de vitaminas lipossolúveis. Boa base para lanches com frutas e sementes. Prefira versões sem açúcar adicionado.",
+    subs: [
+      { name: "Iogurte grego natural", ratio: 0.85, quality: "ideal", note: "Mais proteína e mais denso. Troca superior." },
+      { name: "Iogurte natural desnatado", ratio: 1.0, quality: "ok", note: "Sem gordura. Use em cutting." },
+      { name: "Queijo cottage", ratio: 0.9, quality: "ok", note: "Mais proteína, menos probióticos." },
+    ]
+  },
+  {
+    name: "Iogurte desnatado",
+    aliases: ["iogurte desnatado"],
+    category: "misto", categoryLabel: "Proteína + Laticínio",
+    macros: { kcal: 36, prot: 3.5, carb: 5, gord: 0.1 },
+    function: "Versão magra do iogurte natural, com as mesmas bactérias probióticas mas sem gordura. Altamente conveniente em cutting por ser proteico e de baixíssimas calorias. Use como base de lanches, molhos e sobremesas.",
+    subs: [
+      { name: "Iogurte grego natural", ratio: 0.8, quality: "ideal", note: "Mais proteína e mais denso. Troca superior." },
+      { name: "Queijo cottage", ratio: 0.9, quality: "ok", note: "Mais proteína, consistência diferente." },
+    ]
+  },
+  {
+    name: "Queijo minas frescal",
+    aliases: ["queijo minas frescal", "minas frescal", "queijo minas"],
+    category: "proteina", categoryLabel: "Proteína + Laticínio",
+    macros: { kcal: 264, prot: 17, carb: 3, gord: 20 },
+    function: "Queijo fresco com boa proporção proteica e teor de gordura moderado. Fonte de cálcio, fósforo e caseína. Versátil em lanches, tapiocas e refeições rápidas. Atenção ao sódio no consumo diário frequente.",
+    subs: [
+      { name: "Queijo cottage", ratio: 1.0, quality: "ideal", note: "Menos gordura, mesma proteína aproximada. Troca superior em cutting." },
+      { name: "Requeijão light", ratio: 0.9, quality: "ok", note: "Menos sólido, mais proteína relativa. Boa para tapioca e pão." },
+      { name: "Queijo mussarela", ratio: 0.85, quality: "ok", note: "Mais calórico, menos úmido. Atenção à porção." },
+    ]
+  },
+  {
+    name: "Queijo mussarela",
+    aliases: ["mussarela", "queijo mussarela", "mozarela"],
+    category: "proteina", categoryLabel: "Proteína + Gordura",
+    macros: { kcal: 280, prot: 22, carb: 2.2, gord: 20 },
+    function: "Queijo com boa densidade proteica e gordura moderada. Fonte de cálcio. Uso mais indicado como complemento de refeições do que como fonte proteica principal. Atenção ao sódio e ao teor de gordura saturada em consumo frequente.",
+    subs: [
+      { name: "Queijo minas frescal", ratio: 1.0, quality: "ok", note: "Mais úmido, calorias similares. Menos sódio." },
+      { name: "Queijo cottage", ratio: 1.1, quality: "ok", note: "Muito menos gordura, mesma proteína. Troca superior em cutting." },
+      { name: "Requeijão light", ratio: 0.9, quality: "ok", note: "Para uso em tapioca e pão. Menos sólido." },
+    ]
+  },
+  {
+    name: "Queijo parmesão",
+    aliases: ["parmesão", "queijo parmesão", "parmesao"],
+    category: "proteina", categoryLabel: "Proteína (condimento)",
+    macros: { kcal: 431, prot: 38, carb: 4.1, gord: 29 },
+    function: "Queijo com altíssima densidade proteica e de cálcio — 10g (1 colher de sopa) fornecem ~4g de proteína. Geralmente usado como condimento em pequenas quantidades. Intenso no sabor, permite usar pouco. Alto em sódio.",
+    subs: [
+      { name: "Queijo mussarela (porção maior)", ratio: 2.5, quality: "ok", note: "Menos proteína por grama. Aumente a porção para equivalência." },
+      { name: "Levedo de cerveja (para sabor)", ratio: null, quality: "ok", note: "Menos calorias, mais vitaminas do complexo B. Alternativa para quem reduz laticínios." },
+    ]
+  },
+  {
+    name: "Requeijão light",
+    aliases: ["requeijão light", "requeijao light", "requeijão"],
+    category: "misto", categoryLabel: "Proteína + Gordura",
+    macros: { kcal: 160, prot: 13, carb: 3, gord: 11 },
+    function: "Versão reduzida em gordura do requeijão tradicional. Boa fonte de proteína em formato cremoso. Versátil: funciona em tapioca, pão integral, recheios e molhos. Atenção ao sódio e aditivos na versão industrializada.",
+    subs: [
+      { name: "Queijo cottage", ratio: 0.9, quality: "ideal", note: "Proteína similar, menos gordura. Troca superior em cutting." },
+      { name: "Queijo minas frescal", ratio: 0.85, quality: "ok", note: "Mais sólido, mesma proteína aproximada." },
+    ]
+  },
+
+  // ── LEGUMINOSAS ──
+  {
+    name: "Feijão preto cozido",
+    aliases: ["feijão preto", "feijao preto", "feijão preto cozido"],
+    category: "misto", categoryLabel: "Proteína Vegetal + Carboidrato",
+    macros: { kcal: 77, prot: 4.5, carb: 14, gord: 0.5 },
+    function: "Base da alimentação brasileira. Fonte de proteína vegetal incompleta (complementada pelo arroz), ferro não-heme, zinco, folato e fibra prebiót​ica. A combinação arroz + feijão forma proteína completa. Contribui para saciedade prolongada e saúde intestinal.",
+    subs: [
+      { name: "Feijão carioca cozido", ratio: 1.0, quality: "ideal", note: "Perfil nutricional praticamente idêntico. Troca direta." },
+      { name: "Feijão branco cozido", ratio: 1.0, quality: "ideal", note: "Levemente mais calórico, mesma proteína." },
+      { name: "Lentilha cozida", ratio: 1.0, quality: "ideal", note: "Mais proteína e ferro. Troca superior." },
+      { name: "Grão-de-bico cozido", ratio: 1.0, quality: "ok", note: "Mais calórico, mais gordura boa. Diferente textura." },
+    ]
+  },
+  {
+    name: "Feijão carioca cozido",
+    aliases: ["feijão carioca", "feijao carioca", "feijão rajado"],
+    category: "misto", categoryLabel: "Proteína Vegetal + Carboidrato",
+    macros: { kcal: 77, prot: 4.8, carb: 14, gord: 0.5 },
+    function: "O feijão mais consumido no Brasil. Perfil nutricional equivalente ao preto. Excelente acompanhamento de arroz para proteína completa. Fibra prebiótica e ferro não-heme como destaques.",
+    subs: [
+      { name: "Feijão preto cozido", ratio: 1.0, quality: "ideal", note: "Troca direta. Sabor levemente diferente." },
+      { name: "Lentilha cozida", ratio: 1.0, quality: "ideal", note: "Mais proteína. Troca superior." },
+      { name: "Feijão branco cozido", ratio: 1.0, quality: "ok", note: "Equivalente funcional." },
+    ]
+  },
+  {
+    name: "Feijão branco cozido",
+    aliases: ["feijão branco", "feijao branco"],
+    category: "misto", categoryLabel: "Proteína Vegetal + Carboidrato",
+    macros: { kcal: 139, prot: 9, carb: 25, gord: 0.5 },
+    function: "Leguminosa com alto teor de proteína vegetal e amido resistente — importante para saúde intestinal e controle glicêmico. Versátil em sopas, saladas e acompanhamentos. Mais denso em proteína que os feijões preto e carioca.",
+    subs: [
+      { name: "Grão-de-bico cozido", ratio: 1.0, quality: "ideal", note: "Proteína equivalente, mais gordura boa. Troca direta." },
+      { name: "Lentilha cozida", ratio: 1.0, quality: "ideal", note: "Proteína e ferro semelhantes." },
+      { name: "Feijão preto cozido", ratio: 1.1, quality: "ok", note: "Menos proteína por 100g. Aumente levemente a porção." },
+    ]
+  },
+  {
+    name: "Lentilha cozida",
+    aliases: ["lentilha", "lentilha cozida"],
+    category: "misto", categoryLabel: "Proteína Vegetal + Carboidrato",
+    macros: { kcal: 116, prot: 9, carb: 20, gord: 0.4 },
+    function: "Das leguminosas, é uma das mais proteicas e ricas em ferro. Cozinha mais rápido que o feijão (sem necessidade de remolho). Excelente em saladas, sopas e como base de pratos vegetarianos. O ferro é melhor absorvido combinado com vitamina C.",
+    subs: [
+      { name: "Grão-de-bico cozido", ratio: 1.0, quality: "ideal", note: "Proteína equivalente, mais gordura. Boa troca." },
+      { name: "Feijão branco cozido", ratio: 1.0, quality: "ideal", note: "Proteína similar, menos ferro." },
+      { name: "Edamame", ratio: 0.9, quality: "ok", note: "Mais proteína completa, menos carboidrato." },
+    ]
+  },
+  {
+    name: "Grão-de-bico cozido",
+    aliases: ["grão de bico", "grao de bico", "grão-de-bico"],
+    category: "misto", categoryLabel: "Proteína Vegetal + Carboidrato",
+    macros: { kcal: 164, prot: 8.9, carb: 27, gord: 2.6 },
+    function: "Leguminosa versátil com proteína, fibra, folato e ferro. A gordura presente (insaturada) é um diferencial entre as leguminosas. Base do homus. Excelente para saciedade em dietas vegetarianas ou como substituto parcial de proteína animal.",
+    subs: [
+      { name: "Lentilha cozida", ratio: 1.0, quality: "ideal", note: "Mais ferro, menos calórica. Troca direta." },
+      { name: "Feijão branco cozido", ratio: 1.0, quality: "ideal", note: "Proteína equivalente, menos gordura." },
+      { name: "Edamame", ratio: 0.85, quality: "ok", note: "Mais proteína completa. Reduz a gramagem." },
+    ]
+  },
+  {
+    name: "Edamame",
+    aliases: ["edamame"],
+    category: "proteina", categoryLabel: "Proteína Vegetal",
+    macros: { kcal: 121, prot: 11, carb: 10, gord: 5 },
+    function: "Soja jovem em vagem. Uma das poucas proteínas vegetais completas (todos os aminoácidos essenciais). Combina proteína + carboidrato + gordura boa em uma única fonte. Prático como snack proteico ou acompanhamento.",
+    subs: [
+      { name: "Tofu firme (100g)", ratio: 1.0, quality: "ideal", note: "Mesma soja, formato diferente. Proteína equivalente." },
+      { name: "Grão-de-bico cozido", ratio: 1.1, quality: "ok", note: "Menos proteína por grama, mais carboidrato." },
+      { name: "Lentilha cozida", ratio: 1.0, quality: "ok", note: "Proteína similar, sem a gordura do edamame." },
+    ]
+  },
+  {
+    name: "Ervilha cozida",
+    aliases: ["ervilha", "ervilha cozida"],
+    category: "misto", categoryLabel: "Proteína Vegetal + Carboidrato",
+    macros: { kcal: 81, prot: 5.4, carb: 14, gord: 0.4 },
+    function: "Leguminosa leve, rica em fibra e proteína vegetal. Boa fonte de vitamina K, folato e vitamina C. Versátil como acompanhamento, salada ou ingrediente de pratos. Bom complemento proteico para refeições à base de carboidrato.",
+    subs: [
+      { name: "Feijão carioca cozido", ratio: 1.0, quality: "ideal", note: "Proteína equivalente. Troca direta." },
+      { name: "Grão-de-bico cozido", ratio: 0.9, quality: "ok", note: "Mais calórico, mais proteína. Reduza a gramagem." },
+    ]
+  },
+  {
+    name: "Tofu firme",
+    aliases: ["tofu", "tofu firme"],
+    category: "proteina", categoryLabel: "Proteína Vegetal",
+    macros: { kcal: 76, prot: 8, carb: 1.9, gord: 4.8 },
+    function: "Proteína completa derivada da soja, com todos os aminoácidos essenciais. Baixo carboidrato, o que o diferencia das demais leguminosas. Versátil: pode ser grelhado, refogado ou adicionado a sopas. Boa opção vegetariana para refeições principais.",
+    subs: [
+      { name: "Edamame", ratio: 1.1, quality: "ideal", note: "Mesma soja, mais sabor. Troca direta." },
+      { name: "Frango grelhado", ratio: 0.75, quality: "ok", note: "Mais proteína por grama. Ajuste a gramagem." },
+      { name: "Ovo inteiro (2 ovos)", ratio: null, quality: "ok", note: "Proteína completa equivalente." },
+    ]
+  },
+
+  // ── OUTROS ──
+  {
+    name: "Geleia de frutas",
+    aliases: ["geleia", "geleia de frutas", "geléia"],
+    category: "carboidrato", categoryLabel: "Carboidrato",
+    macros: { kcal: 250, prot: 0.4, carb: 65, gord: 0.1 },
+    function: "Fonte quase pura de carboidrato simples. Uso funcional principalmente como pré-treino próximo (10-20min antes) para energia rápida, na torrada integral ou tapioca. Prefira versões sem açúcar adicionado (100% fruta). Em outros contextos, consuma com moderação.",
+    subs: [
+      { name: "Banana madura (metade)", ratio: null, quality: "ideal", note: "Carboidrato natural de rápida absorção. Troca superior." },
+      { name: "Mel (1 colher de chá)", ratio: null, quality: "ok", note: "Energia equivalente com antioxidantes. Menor volume." },
+      { name: "Tâmara (1 unidade)", ratio: null, quality: "ok", note: "Mais fibra e potássio. Menor pico glicêmico." },
+    ]
+  },
+
+  // ── FIBRAS / VEGETAIS ──
+  {
+    name: "Brócolis cozido",
+    aliases: ["brócolis", "brocolis", "brócoli"],
+    category: "fibra",
+    categoryLabel: "Fibra + Micronutrientes",
+    macros: { kcal: 35, prot: 2.4, carb: 7, gord: 0.4 },
+    function: "Denso em micronutrientes: vitamina C, K, folato, ferro e cálcio. A fibra melhora o trânsito intestinal e alimenta a microbiota. Compostos sulfurados (sulforafano) têm ação anti-inflamatória relevante para recuperação muscular.",
+    subs: [
+      { name: "Couve-flor cozida", ratio: 1.0, quality: "ideal", note: "Perfil nutricional muito similar. Troca direta sem impacto no protocolo." },
+      { name: "Espinafre refogado", ratio: 0.8, quality: "ideal", note: "Mais ferro e folato. Menor volume. Ótima troca." },
+      { name: "Abobrinha grelhada", ratio: 1.2, quality: "ok", note: "Menos micronutrientes, porém versátil. Bom para variar o cardápio." },
+      { name: "Vagem cozida", ratio: 1.0, quality: "ok", note: "Fibra similar. Menor densidade de vitaminas. Troca funcional." },
+    ]
+  },
+
+  {
+    name: "Espinafre cozido",
+    aliases: ["espinafre", "espinafre cozido", "espinafre refogado"],
+    category: "fibra", categoryLabel: "Fibra + Micronutrientes",
+    macros: { kcal: 23, prot: 3, carb: 3.8, gord: 0.3 },
+    function: "Um dos vegetais mais nutritivos: rico em ferro, folato, vitamina K, C e magnésio. O magnésio apoia síntese proteica e contração muscular. Praticamente sem calorias. Ideal para aumentar o volume das refeições sem impactar o balanço calórico.",
+    subs: [
+      { name: "Couve refogada", ratio: 1.0, quality: "ideal", note: "Perfil nutricional muito similar. Troca direta." },
+      { name: "Brócolis cozido", ratio: 1.0, quality: "ideal", note: "Mais sulforafano anti-inflamatório." },
+      { name: "Alface (volume maior)", ratio: 3.0, quality: "ok", note: "Muito menos nutritivo. Use somente como base de volume em saladas." },
+    ]
+  },
+  {
+    name: "Couve refogada",
+    aliases: ["couve", "couve refogada"],
+    category: "fibra", categoryLabel: "Fibra + Micronutrientes",
+    macros: { kcal: 50, prot: 3.3, carb: 9, gord: 0.7 },
+    function: "Vegetal denso em vitamina K (coagulação e saúde óssea), vitamina C, ferro e cálcio. O refogado com alho e azeite melhora a absorção de nutrientes lipossolúveis. Um dos vegetais de maior densidade nutricional da culinária brasileira.",
+    subs: [
+      { name: "Espinafre cozido", ratio: 1.0, quality: "ideal", note: "Ferro e folato equivalentes. Troca direta." },
+      { name: "Brócolis cozido", ratio: 1.0, quality: "ideal", note: "Mais sulforafano, menos ferro." },
+    ]
+  },
+  {
+    name: "Cenoura cozida",
+    aliases: ["cenoura", "cenoura cozida"],
+    category: "fibra", categoryLabel: "Fibra + Betacaroteno",
+    macros: { kcal: 41, prot: 0.9, carb: 10, gord: 0.2 },
+    function: "Rica em betacaroteno (precursor da vitamina A) — essencial para visão, imunidade e pele. O cozimento aumenta a biodisponibilidade do betacaroteno. IG moderado. Boa opção de vegetal adocicado para incluir no prato.",
+    subs: [
+      { name: "Abóbora cozida", ratio: 1.0, quality: "ideal", note: "Betacaroteno similar. Troca direta." },
+      { name: "Brócolis cozido", ratio: 1.0, quality: "ok", note: "Menos betacaroteno, mais sulforafano." },
+    ]
+  },
+  {
+    name: "Beterraba cozida",
+    aliases: ["beterraba", "beterraba cozida"],
+    category: "fibra", categoryLabel: "Carboidrato + Micronutrientes",
+    macros: { kcal: 44, prot: 1.7, carb: 10, gord: 0.2 },
+    function: "Rica em nitratos naturais, que melhoram o fluxo sanguíneo e podem aumentar a performance aeróbica. Contém betalaínas (antioxidantes anti-inflamatórios únicos). IG moderado. Boa pré-treino ou em saladas.",
+    subs: [
+      { name: "Cenoura cozida", ratio: 1.0, quality: "ok", note: "Betacaroteno ao invés de betalaínas. Troca funcional." },
+      { name: "Tomate (cru)", ratio: 2.5, quality: "ok", note: "Menos calórico, mais licopeno." },
+    ]
+  },
+  {
+    name: "Abóbora cozida",
+    aliases: ["abóbora", "abobora", "abóbora cozida", "abobrinha"],
+    category: "fibra", categoryLabel: "Vegetal + Betacaroteno",
+    macros: { kcal: 26, prot: 1, carb: 6.5, gord: 0.1 },
+    function: "Vegetal de baixíssimas calorias e alto volume. Rica em betacaroteno e vitamina C. Ótima para aumentar saciedade sem impacto calórico relevante. Pode substituir parte do carboidrato em dias com déficit mais rigoroso.",
+    subs: [
+      { name: "Cenoura cozida", ratio: 1.0, quality: "ideal", note: "Betacaroteno similar, levemente mais calórica. Troca direta." },
+      { name: "Abobrinha grelhada", ratio: 1.0, quality: "ideal", note: "Calorias e fibra equivalentes." },
+      { name: "Espinafre cozido", ratio: 1.1, quality: "ok", note: "Mais ferro e folato, menos betacaroteno." },
+    ]
+  },
+  {
+    name: "Alface",
+    aliases: ["alface"],
+    category: "fibra", categoryLabel: "Vegetal (base de volume)",
+    macros: { kcal: 15, prot: 1.4, carb: 2.9, gord: 0.2 },
+    function: "Base de saladas. Praticamente sem calorias. Fornece água, vitamina K e folato em pequenas quantidades. Não tem relevância nutricional expressiva, mas aumenta o volume do prato, auxiliando na saciedade. Combine com vegetais mais nutritivos.",
+    subs: [
+      { name: "Rúcula", ratio: 1.0, quality: "ideal", note: "Mais glucosinolatos anti-inflamatórios. Troca superior." },
+      { name: "Espinafre cru", ratio: 1.0, quality: "ideal", note: "Muito mais nutritivo. Troca superior." },
+    ]
+  },
+  {
+    name: "Pepino",
+    aliases: ["pepino"],
+    category: "fibra", categoryLabel: "Vegetal (hidratação)",
+    macros: { kcal: 16, prot: 0.7, carb: 3.6, gord: 0.1 },
+    function: "Composto por ~96% de água. Praticamente sem calorias. Contribui com hidratação e textura crocante nas refeições. Boa opção como snack ou acompanhamento em dietas de restrição calórica.",
+    subs: [
+      { name: "Abobrinha (cru, em tiras)", ratio: 1.0, quality: "ideal", note: "Textura e calorias similares. Troca direta." },
+      { name: "Alface", ratio: 1.5, quality: "ok", note: "Mesmo volume, menos água." },
+    ]
+  },
+  {
+    name: "Tomate",
+    aliases: ["tomate"],
+    category: "fibra", categoryLabel: "Vegetal + Licopeno",
+    macros: { kcal: 18, prot: 0.9, carb: 3.9, gord: 0.2 },
+    function: "Rico em licopeno — antioxidante que protege células e tem associação com redução de risco cardiovascular. A absorção do licopeno é maior quando o tomate é cozido ou refogado com gordura. Fonte de vitamina C e potássio.",
+    subs: [
+      { name: "Pimentão vermelho", ratio: 1.0, quality: "ideal", note: "Mais vitamina C, licopeno similar. Troca direta em refogados." },
+      { name: "Abóbora cozida", ratio: 1.0, quality: "ok", note: "Betacaroteno ao invés de licopeno." },
+    ]
+  },
+
+  // ── MISTOS ──
+  {
+    name: "Iogurte grego natural",
+    aliases: ["iogurte grego", "iogurte", "iogurte natural"],
+    category: "misto",
+    categoryLabel: "Proteína + Laticínio",
+    macros: { kcal: 97, prot: 9, carb: 6, gord: 5 },
+    function: "Combina proteína de rápida digestão (soro) e lenta (caseína). Rico em cálcio e probióticos que apoiam a microbiota intestinal. Versátil: pode compor café da manhã, lanche ou refeição pós-treino. Prefira versão sem açúcar adicionado.",
+    subs: [
+      { name: "Queijo cottage", ratio: 1.1, quality: "ideal", note: "Similar em proteína e caseína. Troca direta." },
+      { name: "Kefir líquido", ratio: 1.2, quality: "ideal", note: "Mais probióticos, levemente menos proteína. Ótima troca para saúde intestinal." },
+      { name: "Skyr (islandês)", ratio: 1.0, quality: "ideal", note: "Ainda mais rico em proteína que o grego. Troca superior." },
+      { name: "Tofu sedoso batido", ratio: 1.3, quality: "ok", note: "Opção plant-based. Menos proteína. Complementar com sementes." },
+    ]
+  },
+  {
+    name: "Tapioca",
+    aliases: ["tapioca", "goma de tapioca"],
+    category: "carboidrato",
+    categoryLabel: "Carboidrato (alto IG)",
+    macros: { kcal: 358, prot: 0.2, carb: 88, gord: 0.3 },
+    function: "Carboidrato de alta absorção — ideal como pré-treino próximo ao exercício (15-30 min antes) ou pós-treino imediato para repor glicogênio. Sem glúten e fácil digestão. Sem fibra significativa — varie o recheio para equilibrar o índice glicêmico.",
+    subs: [
+      { name: "Pão integral (1-2 fatias)", ratio: 0.7, quality: "ok", note: "Adiciona fibra, reduz o pico glicêmico. Bom quando o treino está mais distante." },
+      { name: "Banana média", ratio: null, quality: "ok", note: "Carboidrato de rápida absorção com potássio. Equivalente funcional pré-treino." },
+      { name: "Arroz branco cozido", ratio: 0.8, quality: "ok", note: "IG similar. Mais versátil para refeições completas." },
+    ]
+  },
+];
+
+// ────────────────────────────────────────────────────────────────────────────
+// LÓGICA
+// ────────────────────────────────────────────────────────────────────────────
+let selectedFood = null;
+
+const foodInput   = document.getElementById("food-input");
+const gramsInput  = document.getElementById("grams-input");
+const searchBtn   = document.getElementById("search-btn");
+const suggestions = document.getElementById("suggestions");
+const selCard     = document.getElementById("selected-card");
+const scName      = document.getElementById("sc-name");
+const scMeta      = document.getElementById("sc-meta");
+const scTag       = document.getElementById("sc-tag");
+const resultsDiv  = document.getElementById("results");
+const fnText      = document.getElementById("fn-text");
+const subsGrid    = document.getElementById("subs-grid");
+const emptyState  = document.getElementById("empty-state");
+const noResults   = document.getElementById("no-results");
+
+const CAT_LABELS = {
+  proteina: "Proteína",
+  carboidrato: "Carboidrato",
+  gordura: "Gordura",
+  fibra: "Fibra / Vegetal",
+  misto: "Misto",
+};
+
+function normalize(str) {
+  return str.toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9 ]/g, "");
+}
+
+function searchFoods(query) {
+  const q = normalize(query);
+  if (!q) return [];
+  return DB.filter(food => {
+    const names = [food.name, ...food.aliases];
+    return names.some(n => normalize(n).includes(q));
+  });
+}
+
+// Autocomplete
+foodInput.addEventListener("input", () => {
+  const q = foodInput.value.trim();
+  if (q.length < 2) { suggestions.innerHTML = ""; suggestions.style.display = "none"; return; }
+  const matches = searchFoods(q).slice(0, 8);
+  if (!matches.length) { suggestions.innerHTML = ""; suggestions.style.display = "none"; return; }
+  suggestions.innerHTML = matches.map((f, i) =>
+    `<div class="suggestion-item" data-idx="${i}" data-id="${DB.indexOf(f)}">
+      <div>
+        <div>${f.name}</div>
+        <div class="suggestion-cat">${f.categoryLabel}</div>
+      </div>
+    </div>`
+  ).join("");
+  suggestions.style.display = "block";
+
+  suggestions.querySelectorAll(".suggestion-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const food = DB[parseInt(el.dataset.id)];
+      selectFood(food);
+    });
+  });
+});
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".input-wrapper")) {
+    suggestions.innerHTML = "";
+    suggestions.style.display = "none";
+  }
+});
+
+function selectFood(food) {
+  selectedFood = food;
+  foodInput.value = food.name;
+  suggestions.innerHTML = "";
+  suggestions.style.display = "none";
+
+  scName.textContent = food.name;
+  scMeta.textContent = `${food.macros.kcal} kcal · ${food.macros.prot}g prot · ${food.macros.carb}g carb · ${food.macros.gord}g gord  (por 100g)`;
+  scTag.textContent = food.categoryLabel;
+  scTag.className = `tag ${food.category}`;
+  selCard.classList.add("visible");
+}
+
+// Busca manual pelo botão
+searchBtn.addEventListener("click", showResults);
+foodInput.addEventListener("keydown", e => { if (e.key === "Enter") showResults(); });
+gramsInput.addEventListener("keydown", e => { if (e.key === "Enter") showResults(); });
+
+function showResults() {
+  // Tenta encontrar food se não foi selecionado via autocomplete
+  if (!selectedFood) {
+    const matches = searchFoods(foodInput.value.trim());
+    if (matches.length) selectFood(matches[0]);
+  }
+
+  emptyState.classList.remove("visible");
+  noResults.classList.remove("visible");
+  resultsDiv.classList.remove("visible");
+
+  if (!selectedFood) {
+    noResults.classList.add("visible");
+    return;
+  }
+
+  const grams = parseFloat(gramsInput.value) || 100;
+  fnText.textContent = selectedFood.function;
+
+  subsGrid.innerHTML = selectedFood.subs.map(s => {
+    const calcGrams = s.ratio !== null
+      ? `<span class="sub-grams">${Math.round(grams * s.ratio)}g</span>`
+      : `<span class="sub-grams">—</span>`;
+
+    const badgeClass = s.quality;
+    const badgeLabel = s.quality === "ideal" ? "Ideal" : s.quality === "ok" ? "OK" : "Emergência";
+
+    return `
+      <div class="sub-card">
+        <div class="sub-header">
+          <div class="sub-name">${s.name}</div>
+          ${calcGrams}
+        </div>
+        <div class="sub-note">${s.note}</div>
+        <div class="badge-row">
+          <span class="badge ${badgeClass}">${badgeLabel}</span>
+        </div>
+      </div>`;
+  }).join("");
+
+  resultsDiv.classList.add("visible");
+}
+</script>
+</body>
+</html>
